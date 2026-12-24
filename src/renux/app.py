@@ -119,8 +119,8 @@ class RenameApp(App):
             renames = get_renames(
                 files, self.directory, self.pattern, self.replacement, self.options
             )
-            self.undo_stack.append(renames)
             apply_renames(self.directory, renames)
+            self.undo_stack.append(renames)
 
             self.files = get_files(self.directory)
             self.disabled_files.clear()
