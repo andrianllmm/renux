@@ -12,8 +12,8 @@ from __future__ import annotations
 import datetime
 import os
 import re
+from collections.abc import Callable
 from dataclasses import dataclass, field
-from typing import Callable
 
 from hachoir.metadata import extractMetadata
 from hachoir.parser import createParser
@@ -381,8 +381,7 @@ register_placeholder(
 register_placeholder(
     "camera_model",
     _resolve_camera_model,
-    "The camera model from EXIF metadata. Not available for images "
-    "without EXIF data.",
+    "The camera model from EXIF metadata. Not available for images without EXIF data.",
     syntax="{camera_model}",
     category="Image",
 )

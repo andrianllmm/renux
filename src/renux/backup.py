@@ -31,12 +31,12 @@ def load_backup(
         return [], []
 
     try:
-        with open(backup_filepath, "r") as f:
+        with open(backup_filepath) as f:
             data = json.load(f)
             undo_stack = data.get("undo_stack", [])
             redo_stack = data.get("redo_stack", [])
             return undo_stack, redo_stack
-    except (json.JSONDecodeError, IOError):
+    except (OSError, json.JSONDecodeError):
         return [], []
 
 

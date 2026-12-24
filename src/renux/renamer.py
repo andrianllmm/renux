@@ -141,7 +141,7 @@ def get_renames(
             )
         except re.error as e:
             raise ValueError(f"Invalid pattern or replacement: {e}.") from e
-        except Exception as e:
+        except Exception:
             continue
         renames.append((file_name, new_name))
 
@@ -177,7 +177,7 @@ def get_rename(
     pattern: str,
     replacement: str,
     options: dict,
-    counters: list[int] = [],
+    counters: list[int] | None = None,
 ) -> str:
     """Generate a new file name by applying the search pattern and replacement rules."""
     options = {**DEFAULT_OPTIONS, **options}  # options overrides DEFAULT_OPTIONS
@@ -203,7 +203,7 @@ def get_rename(
         return file_name
 
     # Process placeholders in the replacement string
-    replacement = process_counter_placeholder(replacement, counters)
+    replacement = process_counter_placeholder(replacement, counters or [])
     replacement = process_date_placeholders(replacement, file_name, directory)
 
     # Apply renaming based on the target (file name, extension, or both)

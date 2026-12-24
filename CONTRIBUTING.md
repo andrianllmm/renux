@@ -36,8 +36,8 @@ submit changes.
    ```
 5. Format and lint (also runs automatically via pre-commit on commit)
    ```sh
-   poetry run black .
-   poetry run isort .
+   poetry run ruff check --fix .
+   poetry run ruff format .
    ```
 
 ## Committing

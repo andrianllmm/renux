@@ -22,8 +22,8 @@ Run in order, fixing failures as you go:
    ```
 3. Format and lint
    ```sh
-   poetry run black .
-   poetry run isort .
+   poetry run ruff check --fix .
+   poetry run ruff format .
    ```
 4. README sync. Required if `src/renux/tags.py` or
    `src/renux/tags_reference.py` changed:
