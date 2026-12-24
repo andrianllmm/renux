@@ -7,7 +7,7 @@ authors = [
 ]
 license = "MIT"
 readme = "README.md"
-requires-python = ">=3.10,<4.0.0"
+requires-python = ">=3.11,<4.0.0"
 keywords = ["rename", "bulk-rename", "cli", "tui", "files", "regex"]
 classifiers = [
     "Development Status :: 4 - Beta",
@@ -15,10 +15,10 @@ classifiers = [
     "Intended Audience :: Developers",
     "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
     "Topic :: Terminals",
     "Topic :: Utilities",
 ]
@@ -26,8 +26,7 @@ dependencies = [
     "python-slugify (>=8.0.4,<9.0.0)",
     "rich (>=14.0.0,<15.0.0)",
     "textual (>=3.3.0,<4.0.0)",
-    "pillow (>=13.0.0,<14.0.0) ; python_version >= '3.11'",
-    "pillow (>=12.3.0,<13.0.0) ; python_version < '3.11'",
+    "pillow (>=13.0.0,<14.0.0)",
     "hachoir (>=3.3.0,<4.0.0)",
     "typer (>=0.27.1,<0.28.0)",
     "platformdirs (>=4.3.6,<5.0.0)",
