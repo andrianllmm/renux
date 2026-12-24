@@ -93,6 +93,22 @@ def test_get_renames():
     assert renames == expected_renames
 
 
+def test_apply_renames_keeps_existing_files(tmp_path):
+    """A new name taken by a file outside the batch should abort the batch."""
+    (tmp_path / "a.txt").write_text("a")
+    (tmp_path / "b.txt").write_text("b")
+    (tmp_path / "c.txt").write_text("c")
+
+    with pytest.raises(ValueError, match="b.txt"):
+        apply_renames(str(tmp_path), [("c.txt", "d.txt"), ("a.txt", "b.txt")])
+
+    assert {p.name: p.read_text() for p in tmp_path.iterdir()} == {
+        "a.txt": "a",
+        "b.txt": "b",
+        "c.txt": "c",
+    }
+
+
 def test_get_rename():
     """
     Test the `get_rename` function to ensure it generates
