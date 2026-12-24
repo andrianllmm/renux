@@ -3,6 +3,7 @@ import os
 from renux.app import RenameApp
 from renux.backup import load_backup, save_backup
 from renux.helpers.files import filter_excluded, get_files
+from renux.history import redo_last, undo_last
 from renux.parser import parse_args
 from renux.renamer import apply_renames, get_renames
 from renux.ui import CONSOLE
@@ -35,7 +36,7 @@ def run_headless(
         apply_renames(directory, renames)
     except ValueError as e:
         CONSOLE.print(str(e), style="red")
-        return
+        raise SystemExit(1) from e
 
     undo_stack, redo_stack = load_backup(directory)
     undo_stack.append(renames)
@@ -53,17 +54,15 @@ def run_undo(directory: str) -> None:
         CONSOLE.print("Nothing to undo.", style="yellow")
         return
 
-    last_renames = undo_stack.pop()
-
     try:
-        reversed_renames = [(new, old) for old, new in last_renames]
-        apply_renames(directory, reversed_renames)
-        redo_stack.append(last_renames)
-        CONSOLE.print("Undo successful.", style="green")
-    except Exception as e:
+        undo_last(directory, undo_stack, redo_stack)
+    except ValueError as e:
         CONSOLE.print(f"Undo failed: {e}", style="red")
+        raise SystemExit(1) from e
+    finally:
+        save_backup(directory, undo_stack, redo_stack)
 
-    save_backup(directory, undo_stack, redo_stack)
+    CONSOLE.print("Undo successful.", style="green")
 
 
 def run_redo(directory: str) -> None:
@@ -74,16 +73,15 @@ def run_redo(directory: str) -> None:
         CONSOLE.print("Nothing to redo.", style="yellow")
         return
 
-    renames = redo_stack.pop()
-
     try:
-        apply_renames(directory, renames)
-        undo_stack.append(renames)
-        CONSOLE.print("Redo successful.", style="green")
-    except Exception as e:
+        redo_last(directory, undo_stack, redo_stack)
+    except ValueError as e:
         CONSOLE.print(f"Redo failed: {e}", style="red")
+        raise SystemExit(1) from e
+    finally:
+        save_backup(directory, undo_stack, redo_stack)
 
-    save_backup(directory, undo_stack, redo_stack)
+    CONSOLE.print("Redo successful.", style="green")
 
 
 def main() -> None:

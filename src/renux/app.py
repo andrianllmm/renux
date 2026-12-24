@@ -9,6 +9,7 @@ from renux.bindings import BINDINGS
 from renux.components import Form, Preview
 from renux.constants import DEFAULT_OPTIONS
 from renux.helpers.files import get_files, is_excluded
+from renux.history import redo_last, undo_last
 from renux.renamer import apply_renames, get_renames
 from renux.screens import HelpScreen
 from renux.ui import CSS_PATH, THEME
@@ -142,12 +143,8 @@ class RenameApp(App):
             self.show_message("Nothing to undo.", "error")
             return
 
-        last_renames = self.undo_stack.pop()
-
         try:
-            reversed_renames = [(new, old) for old, new in last_renames]
-            apply_renames(self.directory, reversed_renames)
-            self.redo_stack.append(last_renames)
+            undo_last(self.directory, self.undo_stack, self.redo_stack)
             self.show_message("Undo successful.", "success")
         except Exception as e:
             self.show_message(f"Undo failed: {e}", "error")
@@ -163,11 +160,8 @@ class RenameApp(App):
             self.show_message("Nothing to redo.", "error")
             return
 
-        renames = self.redo_stack.pop()
-
         try:
-            apply_renames(self.directory, renames)
-            self.undo_stack.append(renames)
+            redo_last(self.directory, self.undo_stack, self.redo_stack)
             self.show_message("Redo successful.", "success")
         except Exception as e:
             self.show_message(f"Redo failed: {e}", "error")

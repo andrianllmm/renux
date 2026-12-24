@@ -65,6 +65,17 @@ def test_apply_renames(mock_os_functions):
         )
 
 
+def test_apply_renames_reverts_on_failure(tmp_path):
+    """A failed rename should raise and leave every file as it was."""
+    (tmp_path / "a.txt").touch()
+    (tmp_path / "b.txt").touch()
+
+    with pytest.raises(ValueError, match="Could not rename `b.txt`"):
+        apply_renames(str(tmp_path), [("a.txt", "c.txt"), ("b.txt", "no/such.txt")])
+
+    assert sorted(os.listdir(tmp_path)) == ["a.txt", "b.txt"]
+
+
 def test_get_renames():
     """
     Test renaming multiple files at once.
