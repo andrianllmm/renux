@@ -21,6 +21,27 @@ def test_headless_dry_run_does_not_rename(tmp_path, monkeypatch):
     assert sorted(os.listdir(tmp_path)) == ["foo1.txt", "foo2.txt"]
 
 
+@pytest.mark.parametrize(
+    "pattern, replacement, message",
+    [(r"a\d", "c", "duplicate"), ("^a1", "b", "`b.txt` already exists")],
+)
+def test_headless_dry_run_reports_conflicts(
+    tmp_path, monkeypatch, capsys, pattern, replacement, message
+):
+    """`--dry-run` should fail for renames that `--yes` would refuse."""
+    _make_files(tmp_path, ["a1.txt", "a2.txt", "b.txt"])
+    args = ["renux", str(tmp_path), pattern, replacement, "--exclude", "b.txt"]
+
+    monkeypatch.setattr("sys.argv", [*args, "--dry-run"])
+    with pytest.raises(SystemExit) as exc_info:
+        main()
+
+    assert exc_info.value.code == 1
+    output = capsys.readouterr().out
+    assert "a1.txt -> " in output
+    assert message in output
+
+
 def test_headless_yes_applies_rename(tmp_path, monkeypatch):
     """`--yes` should apply the rename immediately without opening the TUI."""
     _make_files(tmp_path, ["foo1.txt", "foo2.txt"])

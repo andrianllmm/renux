@@ -42,8 +42,8 @@ def _check_targets_free(directory: str, renames: list[tuple[str, str]]) -> None:
         raise ValueError(f"`{new}` already exists. Try again.")
 
 
-def apply_renames(directory: str, renames: list[tuple[str, str]]) -> None:
-    """Apply the renaming changes. If one fails, revert the others and raise."""
+def check_renames(directory: str, renames: list[tuple[str, str]]) -> None:
+    """Raise if `renames` can't be applied without losing files."""
     # Abort if no files need renaming
     if sum(1 for f in renames if f[0] != f[1]) <= 0:
         raise ValueError("No files to rename. Try again.")
@@ -57,7 +57,11 @@ def apply_renames(directory: str, renames: list[tuple[str, str]]) -> None:
 
     _check_targets_free(directory, renames)
 
-    # Apply the renaming changes
+
+def apply_renames(directory: str, renames: list[tuple[str, str]]) -> None:
+    """Apply the renaming changes. If one fails, revert the others and raise."""
+    check_renames(directory, renames)
+
     done: list[tuple[str, str]] = []
     for old_name, new_name in _order_renames(renames):
         try:
