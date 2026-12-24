@@ -28,7 +28,6 @@ def mock_os_functions():
         patch("os.path.getctime", MagicMock()) as mock_getctime,
         patch("os.path.getmtime", MagicMock()) as mock_getmtime,
     ):
-
         # Yield the mocks so the test can access and control their behavior
         yield {
             "isdir": mock_isdir,

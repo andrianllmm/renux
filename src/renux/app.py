@@ -26,7 +26,7 @@ class RenameApp(App):
         directory: str = os.getcwd(),
         pattern: str = "",
         replacement: str = "",
-        options: dict[str, str | int | bool] = DEFAULT_OPTIONS.copy(),
+        options: dict[str, str | int | bool] | None = None,
         exclude: str = "",
         *args,
         **kwargs,
@@ -41,7 +41,7 @@ class RenameApp(App):
         self.directory = directory
         self.pattern = pattern
         self.replacement = replacement
-        self.options = options
+        self.options = DEFAULT_OPTIONS.copy() if options is None else options
         self.exclude = exclude
 
         self.files = get_files(directory)

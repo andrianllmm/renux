@@ -50,9 +50,8 @@ pytest = "^9.0.3"
 [tool.poetry.group.dev.dependencies]
 mypy = "^1.16.1"
 commitizen = "^4.8.3"
-black = "^26.3.1"
 pre-commit = "^4.2.0"
-isort = "^6.0.1"
+ruff = "^0.17.8"
 
 [tool.commitizen]
 name = "cz_conventional_commits"
@@ -60,8 +59,11 @@ tag_format = "v$version"
 version_scheme = "semver2"
 version_provider = "pep621"
 
-[tool.isort]
-profile = "black"
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "UP", "B"]
+
+[tool.ruff.lint.flake8-bugbear]
+extend-immutable-calls = ["typer.Argument", "typer.Option"]
 
 [[tool.mypy.overrides]]
 module = "hachoir.*"

@@ -12,15 +12,12 @@ repos:
       - id: check-added-large-files
         args: ["--maxkb=10000"]
 
-  - repo: https://github.com/PyCQA/isort
-    rev: 10.0.0b4
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.8
     hooks:
-      - id: isort
-
-  - repo: https://github.com/psf/black-pre-commit-mirror
-    rev: 26.12.0
-    hooks:
-      - id: black
+      - id: ruff-check
+        args: ["--fix"]
+      - id: ruff-format
 
   - repo: https://github.com/commitizen-tools/commitizen
     rev: v4.20.6

@@ -48,8 +48,8 @@ class Preview(Widget):
             )
             text.append(old, "dim" if disabled else theme.foreground)
             if old != new:
-                text.append(" → ", "dim bold"),
-                text.append(new, ("dim" if disabled else theme.primary) + " bold"),
+                text.append(" → ", "dim bold")
+                text.append(new, ("dim" if disabled else theme.primary) + " bold")
 
             self._tree.root.add_leaf(text, data=old)
 
