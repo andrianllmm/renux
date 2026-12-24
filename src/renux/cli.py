@@ -5,7 +5,7 @@ from renux.backup import load_backup, save_backup
 from renux.helpers.files import filter_excluded, get_files
 from renux.history import redo_last, undo_last
 from renux.parser import parse_args
-from renux.renamer import apply_renames, get_renames
+from renux.renamer import apply_renames, check_renames, get_renames
 from renux.ui import CONSOLE
 
 
@@ -34,6 +34,11 @@ def run_headless(
         CONSOLE.print(f"{old_name} -> {new_name}")
 
     if dry_run:
+        try:
+            check_renames(directory, renames)
+        except ValueError as e:
+            CONSOLE.print(str(e), style="red", markup=False)
+            raise SystemExit(1) from e
         return
 
     try:

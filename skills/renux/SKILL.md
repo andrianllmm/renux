@@ -72,7 +72,8 @@ beyond a plain literal replacement. Don't guess tag syntax.
    file). Sanity-check it yourself: did it match the files the user meant,
    skip the ones they didn't, and produce names that look right? If
    anything's off, adjust the command and dry-run again rather than
-   guessing twice.
+   guessing twice. If the batch has a conflict (duplicate or existing names),
+   it prints the error after the preview and exits 1.
 4. **Show the user the preview and get confirmation before applying.** A
    bulk rename touches many files at once and deserves the same
    confirm-before-acting treatment as any other hard-to-reverse action.
