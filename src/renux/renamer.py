@@ -1,5 +1,6 @@
 import os
 import re
+import uuid
 
 from renux.constants import DEFAULT_OPTIONS
 from renux.tags import FILTERS, PLACEHOLDERS, PlaceholderContext
@@ -39,10 +40,9 @@ def apply_renames(directory: str, renames: list[tuple[str, str]]) -> None:
             raise ValueError("There will be duplicate files. Try again.")
         seen.add(new_name)
 
-    # Apply the renaming changes, skipping unchanged files
-    steps = [(old, new) for old, new in renames if old != new]
+    # Apply the renaming changes
     done: list[tuple[str, str]] = []
-    for old_name, new_name in steps:
+    for old_name, new_name in _order_renames(renames):
         try:
             os.rename(
                 os.path.join(directory, old_name), os.path.join(directory, new_name)
@@ -54,6 +54,31 @@ def apply_renames(directory: str, renames: list[tuple[str, str]]) -> None:
                 message += f" Could not restore: {', '.join(stuck)}."
             raise ValueError(message) from e
         done.append((old_name, new_name))
+
+
+def _order_renames(renames: list[tuple[str, str]]) -> list[tuple[str, str]]:
+    """Order renames so that no file is overwritten before it is renamed.
+
+    Unchanged files are skipped. New names must be unique."""
+    pending = {old: new for old, new in renames if old != new}
+    steps: list[tuple[str, str]] = []
+    for start in list(pending):
+        # Follow a -> b -> c, then rename from the end
+        chain: list[tuple[str, str]] = []
+        name = start
+        while name in pending:
+            new_name = pending.pop(name)
+            chain.append((name, new_name))
+            name = new_name
+
+        if chain and name == start:
+            # A cycle has no free end, so move the first file out of the way
+            temp_name = f".renux-{uuid.uuid4().hex}"
+            steps.append((start, temp_name))
+            chain[0] = (temp_name, chain[0][1])
+
+        steps.extend(reversed(chain))
+    return steps
 
 
 def _roll_back(directory: str, done: list[tuple[str, str]]) -> list[str]:

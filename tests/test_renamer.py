@@ -65,6 +65,44 @@ def test_apply_renames(mock_os_functions):
         )
 
 
+@pytest.mark.parametrize(
+    "renames",
+    [
+        [("1", "2"), ("2", "3"), ("3", "4")],
+        [("3", "4"), ("2", "3"), ("1", "2")],
+        [("2", "3"), ("1", "2"), ("3", "4")],
+        [("1", "2"), ("2", "1"), ("3", "3")],
+        [("1", "2"), ("2", "3"), ("3", "1")],
+    ],
+    ids=["chain", "reversed-chain", "mixed-chain", "swap", "cycle"],
+)
+def test_apply_renames_overlapping(tmp_path, renames):
+    """New names that are also current names should not lose any file."""
+    for old, _ in renames:
+        (tmp_path / old).write_text(old)
+
+    apply_renames(str(tmp_path), renames)
+
+    assert {p.name: p.read_text() for p in tmp_path.iterdir()} == {
+        new: old for old, new in renames
+    }
+
+
+def test_apply_renames_reverts_cycle_on_failure(tmp_path):
+    """A failure after a swap should put the swapped files back."""
+    for name in ("1", "2", "3"):
+        (tmp_path / name).write_text(name)
+
+    with pytest.raises(ValueError, match="Could not rename `3`"):
+        apply_renames(str(tmp_path), [("1", "2"), ("2", "1"), ("3", "no/such")])
+
+    assert {p.name: p.read_text() for p in tmp_path.iterdir()} == {
+        "1": "1",
+        "2": "2",
+        "3": "3",
+    }
+
+
 def test_apply_renames_reverts_on_failure(tmp_path):
     """A failed rename should raise and leave every file as it was."""
     (tmp_path / "a.txt").touch()
