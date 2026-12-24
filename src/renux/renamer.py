@@ -27,7 +27,7 @@ def apply_filters(value: str, filter_chain: str) -> str:
 
 
 def apply_renames(directory: str, renames: list[tuple[str, str]]) -> None:
-    """Apply the renaming changes."""
+    """Apply the renaming changes. If one fails, revert the others and raise."""
     # Abort if no files need renaming
     if sum(1 for f in renames if f[0] != f[1]) <= 0:
         raise ValueError("No files to rename. Try again.")
@@ -39,25 +39,34 @@ def apply_renames(directory: str, renames: list[tuple[str, str]]) -> None:
             raise ValueError("There will be duplicate files. Try again.")
         seen.add(new_name)
 
-    # Apply the renaming changes
-    for old_name, new_name in renames:
-        # Skip unchanged files
-        if old_name == new_name:
-            continue
-
-        # Construct full paths
-        old_path = os.path.join(directory, old_name)
-        new_path = os.path.join(directory, new_name)
-
-        # Attempt to rename the file
+    # Apply the renaming changes, skipping unchanged files
+    steps = [(old, new) for old, new in renames if old != new]
+    done: list[tuple[str, str]] = []
+    for old_name, new_name in steps:
         try:
-            os.rename(old_path, new_path)
-        except FileExistsError as e:
-            continue
-        except PermissionError as e:
-            continue
-        except Exception as e:
-            continue
+            os.rename(
+                os.path.join(directory, old_name), os.path.join(directory, new_name)
+            )
+        except OSError as e:
+            message = f"Could not rename `{old_name}` to `{new_name}`: {e.strerror}."
+            stuck = _roll_back(directory, done)
+            if stuck:
+                message += f" Could not restore: {', '.join(stuck)}."
+            raise ValueError(message) from e
+        done.append((old_name, new_name))
+
+
+def _roll_back(directory: str, done: list[tuple[str, str]]) -> list[str]:
+    """Revert completed renames, returning the names that could not be restored."""
+    stuck = []
+    for old_name, new_name in reversed(done):
+        try:
+            os.rename(
+                os.path.join(directory, new_name), os.path.join(directory, old_name)
+            )
+        except OSError:
+            stuck.append(new_name)
+    return stuck
 
 
 def get_renames(
