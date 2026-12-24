@@ -194,8 +194,12 @@ def get_rename(
     if not options["case_sensitive"]:
         flags |= re.IGNORECASE
 
+    # Only the part being renamed counts as a match
+    name, ext = os.path.splitext(file_name)
+    target = {"name": name, "ext": ext[1:]}.get(options["apply_to"], file_name)
+
     # Abort if no match is found for the pattern
-    if not re.search(pattern, file_name, flags):
+    if not re.search(pattern, target, flags):
         return file_name
 
     # Process placeholders in the replacement string
@@ -203,18 +207,11 @@ def get_rename(
     replacement = process_date_placeholders(replacement, file_name, directory)
 
     # Apply renaming based on the target (file name, extension, or both)
-    name, ext = os.path.splitext(file_name)
-
+    new_name = _sub(pattern, replacement, target, options["count"], flags=flags)
     if options["apply_to"] == "name":
-        new_name = _sub(pattern, replacement, name, options["count"], flags=flags) + ext
+        new_name += ext
     elif options["apply_to"] == "ext":
-        new_name = (
-            name
-            + "."
-            + _sub(pattern, replacement, ext[1:], options["count"], flags=flags)
-        )
-    else:
-        new_name = _sub(pattern, replacement, file_name, options["count"], flags=flags)
+        new_name = f"{name}.{new_name}"
 
     # Apply additional text operations
     new_name = apply_text_operations(new_name)

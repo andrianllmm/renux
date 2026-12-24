@@ -241,6 +241,27 @@ def test_get_rename():
 
 
 @pytest.mark.parametrize(
+    "file_name, pattern, apply_to, expected",
+    [
+        ("a.txt", "^a$", "name", "b.txt"),
+        ("a.txt", "^txt$", "ext", "a.b"),
+        ("a.txt", "^a$", "both", "a.txt"),
+        ("a.txt", "txt", "name", "a.txt"),
+        ("Makefile", "Make", "ext", "Makefile"),
+    ],
+)
+def test_get_rename_matches_target_only(file_name, pattern, apply_to, expected):
+    """The pattern should be matched against the part being renamed."""
+    assert get_rename(file_name, ".", pattern, "b", {"apply_to": apply_to}) == expected
+
+
+def test_get_renames_counter_ignores_other_parts():
+    """A match outside the part being renamed should not use up a counter value."""
+    renames = get_renames(["x.foo", "foo.txt"], ".", "foo", "{counter}", {})
+    assert renames == [("x.foo", "x.foo"), ("foo.txt", "1.txt")]
+
+
+@pytest.mark.parametrize(
     "replacement, expected_output",
     [
         ("{file name|slugify}", "file-name"),
