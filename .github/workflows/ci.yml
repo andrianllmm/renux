@@ -6,29 +6,57 @@ on:
   pull_request:
     branches: [main]
 
+permissions:
+  contents: read
+
 defaults:
   run:
     shell: bash
 
 jobs:
+  lint:
+    name: Lint and type check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+      - name: Install Poetry
+        run: python -m pip install -U pip poetry
+      - name: Install dependencies
+        run: poetry install --with dev --no-interaction
+      - name: Lint
+        run: poetry run ruff check --output-format=github .
+      - name: Check formatting
+        run: poetry run ruff format --check .
+      - name: Type check
+        run: poetry run mypy src
+
   test:
     name: Run Python tests
     strategy:
       fail-fast: false
       matrix:
         platform: [ubuntu-latest]
-        python-version: ["3.11", "3.14"]
+        python-version: ["3.11", "3.12", "3.13", "3.14"]
+        include:
+          - platform: macos-latest
+            python-version: "3.14"
+          - platform: windows-latest
+            python-version: "3.14"
     runs-on: ${{ matrix.platform }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Set up Python ${{ matrix.python-version }}
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python-version }}
       - name: Install Poetry
         run: python -m pip install -U pip poetry
       - id: cache-dependencies
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ${{ github.workspace }}/.venv
           key: ${{ matrix.platform }}-${{ matrix.python-version }}-${{ hashFiles('**/poetry.lock') }}
