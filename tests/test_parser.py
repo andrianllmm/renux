@@ -1,4 +1,16 @@
+import pytest
+
 from renux.parser import parse_args
+
+
+@pytest.mark.parametrize(
+    "flags, expected",
+    [([], True), (["-r"], True), (["--regex"], True), (["--no-regex"], False)],
+)
+def test_regex_flag(monkeypatch, flags, expected):
+    """Regex should be on by default and turned off by `--no-regex`."""
+    monkeypatch.setattr("sys.argv", ["renux", ".", "a.b", "x", *flags])
+    assert parse_args().regex is expected
 
 
 def test_get_argparser(monkeypatch):

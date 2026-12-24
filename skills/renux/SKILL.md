@@ -34,7 +34,7 @@ Key options:
 | Flag | Meaning |
 | ---- | ------- |
 | `-c, --count N` | max replacements per file (default 0, unlimited) |
-| `-r, --regex` | treat pattern as regex (default on) |
+| `-r, --regex` / `--no-regex` | treat pattern as regex (default on) or literal text |
 | `--case-sensitive` | case-sensitive match (default off) |
 | `--apply-to name\|ext\|both` | what part of the filename to touch (default `name`) |
 | `--exclude PATTERN` | skip matching files, repeatable, gitignore-style. `!pattern` re-includes, e.g. `--exclude "*.log" --exclude "!keep.log"` |
