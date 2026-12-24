@@ -69,8 +69,8 @@ def _main(
     ),
     regex: bool = typer.Option(
         DEFAULT_OPTIONS["regex"],
+        "--regex/--no-regex",
         "-r",
-        "--regex",
         help=f"Treats the pattern as a regular expression (default: {DEFAULT_OPTIONS['regex']}).",
     ),
     case_sensitive: bool = typer.Option(

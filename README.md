@@ -84,7 +84,8 @@ renux [directory] [pattern] [replacement]
 
 - `-c COUNT`, `--count COUNT`: Max replacements per file (default is 0, meaning
   unlimited).
-- `-r`, `--regex`: Treats the pattern as a regular expression (default is True).
+- `-r`, `--regex` / `--no-regex`: Treats the pattern as a regular expression
+  (default is True). Use `--no-regex` to match it literally.
 - `--case-sensitive`: Makes the search case-sensitive (default is False).
 - `--apply-to`: Specifies where the renaming should be applied. Options are:
 - `name`: Rename the file's base name (default).
