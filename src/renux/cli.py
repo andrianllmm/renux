@@ -31,7 +31,7 @@ def run_headless(
         return
 
     for old_name, new_name in changed:
-        CONSOLE.print(f"{old_name} -> {new_name}")
+        CONSOLE.print(f"{old_name} -> {new_name}", markup=False)
 
     if dry_run:
         try:
@@ -44,7 +44,7 @@ def run_headless(
     try:
         apply_renames(directory, renames)
     except ValueError as e:
-        CONSOLE.print(str(e), style="red")
+        CONSOLE.print(str(e), style="red", markup=False)
         raise SystemExit(1) from e
 
     undo_stack, redo_stack = load_backup(directory)
@@ -66,7 +66,7 @@ def run_undo(directory: str) -> None:
     try:
         undo_last(directory, undo_stack, redo_stack)
     except ValueError as e:
-        CONSOLE.print(f"Undo failed: {e}", style="red")
+        CONSOLE.print(f"Undo failed: {e}", style="red", markup=False)
         raise SystemExit(1) from e
     finally:
         save_backup(directory, undo_stack, redo_stack)
@@ -85,7 +85,7 @@ def run_redo(directory: str) -> None:
     try:
         redo_last(directory, undo_stack, redo_stack)
     except ValueError as e:
-        CONSOLE.print(f"Redo failed: {e}", style="red")
+        CONSOLE.print(f"Redo failed: {e}", style="red", markup=False)
         raise SystemExit(1) from e
     finally:
         save_backup(directory, undo_stack, redo_stack)
@@ -100,7 +100,9 @@ def main() -> None:
 
     directory = args.directory
     if not os.path.isdir(directory):
-        CONSOLE.print(f"Directory `{directory}` does not exist.", style="red")
+        CONSOLE.print(
+            f"Directory `{directory}` does not exist.", style="red", markup=False
+        )
         raise SystemExit(1)
     # Headless mode: undo/redo the last rename directly and exit, no TUI
     if args.undo:
