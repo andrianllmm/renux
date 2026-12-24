@@ -1,5 +1,7 @@
 import os
 
+import pytest
+
 from renux.cli import main
 
 
@@ -39,6 +41,35 @@ def test_headless_no_matches(tmp_path, monkeypatch):
     main()
 
     assert sorted(os.listdir(tmp_path)) == ["baz.txt"]
+
+
+@pytest.mark.parametrize(
+    "pattern, replacement", [("(", "bar"), ("[", "bar"), ("foo", r"\9")]
+)
+def test_headless_invalid_regex(tmp_path, monkeypatch, capsys, pattern, replacement):
+    """An invalid pattern or replacement should be reported and exit non-zero."""
+    _make_files(tmp_path, ["foo.txt"])
+
+    monkeypatch.setattr(
+        "sys.argv", ["renux", str(tmp_path), pattern, replacement, "--yes"]
+    )
+
+    with pytest.raises(SystemExit) as exc_info:
+        main()
+
+    assert exc_info.value.code == 1
+    assert "Invalid pattern or replacement" in capsys.readouterr().out
+    assert os.listdir(tmp_path) == ["foo.txt"]
+
+
+def test_missing_directory(tmp_path, monkeypatch):
+    """A missing directory should exit non-zero."""
+    monkeypatch.setattr("sys.argv", ["renux", str(tmp_path / "missing"), "a", "b"])
+
+    with pytest.raises(SystemExit) as exc_info:
+        main()
+
+    assert exc_info.value.code == 1
 
 
 def test_headless_undo_reverts_last_rename(tmp_path, monkeypatch):

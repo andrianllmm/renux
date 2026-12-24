@@ -89,7 +89,7 @@ def get_renames(
                 counters,
             )
         except re.error as e:
-            continue
+            raise ValueError(f"Invalid pattern or replacement: {e}.") from e
         except Exception as e:
             continue
         renames.append((file_name, new_name))

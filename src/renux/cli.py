@@ -18,7 +18,11 @@ def run_headless(
 ) -> None:
     """Compute and (unless dry-run) apply renames without opening the TUI."""
     files = filter_excluded(get_files(directory), exclude or [])
-    renames = get_renames(files, directory, pattern, replacement, options)
+    try:
+        renames = get_renames(files, directory, pattern, replacement, options)
+    except ValueError as e:
+        CONSOLE.print(str(e), style="red", markup=False)
+        raise SystemExit(1) from e
     changed = [(old, new) for old, new in renames if old != new]
 
     if not changed:
@@ -94,7 +98,7 @@ def main() -> None:
     directory = args.directory
     if not os.path.isdir(directory):
         CONSOLE.print(f"Directory `{directory}` does not exist.", style="red")
-        return
+        raise SystemExit(1)
     # Headless mode: undo/redo the last rename directly and exit, no TUI
     if args.undo:
         run_undo(directory)

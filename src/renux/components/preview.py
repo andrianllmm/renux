@@ -27,13 +27,16 @@ class Preview(Widget):
     def update_preview(self) -> None:
         # Get files and their renaming results
 
-        renames = get_renames(
-            self.app.files,
-            self.app.directory,
-            self.app.pattern,
-            self.app.replacement,
-            self.app.options,
-        )
+        try:
+            renames = get_renames(
+                self.app.files,
+                self.app.directory,
+                self.app.pattern,
+                self.app.replacement,
+                self.app.options,
+            )
+        except ValueError:
+            renames = []  # The pattern is likely still being typed
 
         theme = self.app.current_theme
         self._tree.root.remove_children()
