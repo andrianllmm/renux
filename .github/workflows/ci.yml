@@ -17,7 +17,7 @@ jobs:
       fail-fast: false
       matrix:
         platform: [ubuntu-latest]
-        python-version: ["3.10"]
+        python-version: ["3.10", "3.14"]
     runs-on: ${{ matrix.platform }}
     steps:
       - uses: actions/checkout@v4
@@ -31,8 +31,8 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ${{ github.workspace }}/.venv
-          key: ${{ matrix.platform }}-${{ hashFiles('**/poetry.lock') }}
-          restore-keys: ${{ matrix.platform }}-
+          key: ${{ matrix.platform }}-${{ matrix.python-version }}-${{ hashFiles('**/poetry.lock') }}
+          restore-keys: ${{ matrix.platform }}-${{ matrix.python-version }}-
       - name: Install dependencies
         run: |
           poetry config virtualenvs.in-project true
