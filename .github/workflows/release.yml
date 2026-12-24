@@ -33,11 +33,6 @@ jobs:
           poetry config virtualenvs.in-project true
           poetry install --only main --no-interaction
 
-      - name: Create GitHub Release
-        uses: softprops/action-gh-release@v3
-        with:
-          generate_release_notes: true
-
       - name: Build
         run: |
           rm -rf dist
@@ -48,3 +43,8 @@ jobs:
 
       - name: Publish
         uses: pypa/gh-action-pypi-publish@release/v1
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v3
+        with:
+          generate_release_notes: true
