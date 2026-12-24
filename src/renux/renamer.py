@@ -27,6 +27,21 @@ def apply_filters(value: str, filter_chain: str) -> str:
     return value
 
 
+def _check_targets_free(directory: str, renames: list[tuple[str, str]]) -> None:
+    """Raise if a new name belongs to an existing file outside of `renames`."""
+    sources = {old for old, _ in renames}
+    for old, new in renames:
+        new_path = os.path.join(directory, new)
+        if new in sources or not os.path.lexists(new_path):
+            continue
+        # On case-insensitive filesystems, `a.txt` -> `A.txt` finds itself
+        if old.casefold() == new.casefold() and os.path.samefile(
+            os.path.join(directory, old), new_path
+        ):
+            continue
+        raise ValueError(f"`{new}` already exists. Try again.")
+
+
 def apply_renames(directory: str, renames: list[tuple[str, str]]) -> None:
     """Apply the renaming changes. If one fails, revert the others and raise."""
     # Abort if no files need renaming
@@ -39,6 +54,8 @@ def apply_renames(directory: str, renames: list[tuple[str, str]]) -> None:
         if new_name in seen:
             raise ValueError("There will be duplicate files. Try again.")
         seen.add(new_name)
+
+    _check_targets_free(directory, renames)
 
     # Apply the renaming changes
     done: list[tuple[str, str]] = []
