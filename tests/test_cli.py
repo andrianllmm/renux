@@ -69,6 +69,28 @@ def test_headless_redo_reapplies_last_undo(tmp_path, monkeypatch):
     assert sorted(os.listdir(tmp_path)) == ["bar1.txt", "bar2.txt"]
 
 
+def test_headless_undo_relative_path(tmp_path, monkeypatch):
+    """Relative paths should share history with their absolute path only."""
+    first, second = tmp_path / "first", tmp_path / "second"
+    first.mkdir()
+    second.mkdir()
+    _make_files(first, ["foo.txt"])
+    _make_files(second, ["bar.txt"])
+
+    monkeypatch.chdir(first)
+    monkeypatch.setattr("sys.argv", ["renux", ".", "foo", "bar", "--yes"])
+    main()
+
+    monkeypatch.chdir(second)
+    monkeypatch.setattr("sys.argv", ["renux", ".", "--undo"])
+    main()
+    assert os.listdir(second) == ["bar.txt"]
+
+    monkeypatch.setattr("sys.argv", ["renux", str(first), "--undo"])
+    main()
+    assert os.listdir(first) == ["foo.txt"]
+
+
 def test_headless_undo_nothing_to_undo(tmp_path, monkeypatch, capsys):
     """`--undo` with an empty undo stack should report and not error."""
     monkeypatch.setattr("sys.argv", ["renux", str(tmp_path), "--undo"])

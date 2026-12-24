@@ -15,7 +15,9 @@ def _get_backup_dir() -> str:
 
 def _get_backup_path(directory: str) -> str:
     """Return a unique backup file path for the given directory."""
-    hash_digest = hashlib.sha256(directory.encode()).hexdigest()[:16]
+    # Resolve first so `.` isn't shared by every directory
+    resolved = os.path.realpath(directory)
+    hash_digest = hashlib.sha256(resolved.encode()).hexdigest()[:16]
     filename = f"backup_{hash_digest}.json"
     return os.path.join(_get_backup_dir(), filename)
 
