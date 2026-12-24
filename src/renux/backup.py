@@ -1,15 +1,14 @@
 import hashlib
 import json
 import os
-import tempfile
 
-BACKUP_DIRNAME = ".renux_backup"
+from platformdirs import user_state_dir
 
 
 def _get_backup_dir() -> str:
     """Get the path to the backup directory, creating it if necessary."""
-    backup_dir = os.path.join(tempfile.gettempdir(), BACKUP_DIRNAME)
-    os.makedirs(backup_dir, exist_ok=True)
+    backup_dir = os.path.join(user_state_dir("renux", appauthor=False), "history")
+    os.makedirs(backup_dir, mode=0o700, exist_ok=True)
     return backup_dir
 
 
