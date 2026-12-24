@@ -32,6 +32,20 @@ def test_headless_yes_applies_rename(tmp_path, monkeypatch):
     assert sorted(os.listdir(tmp_path)) == ["bar1.txt", "bar2.txt"]
 
 
+def test_headless_prints_brackets_literally(tmp_path, monkeypatch, capsys):
+    """Square brackets in file names should not be treated as markup."""
+    _make_files(tmp_path, ["a[red]b.txt"])
+
+    monkeypatch.setattr("sys.argv", ["renux", str(tmp_path), "^a", "z", "--dry-run"])
+    main()
+    assert "a[red]b.txt -> z[red]b.txt" in capsys.readouterr().out
+
+    monkeypatch.setattr("sys.argv", ["renux", str(tmp_path), "^a", "z[/x]", "--yes"])
+    with pytest.raises(SystemExit):
+        main()
+    assert "z[/x][red]b.txt" in capsys.readouterr().out
+
+
 def test_headless_no_matches(tmp_path, monkeypatch):
     """Headless mode should report and exit cleanly when nothing matches."""
     _make_files(tmp_path, ["baz.txt"])

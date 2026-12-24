@@ -64,7 +64,7 @@ class RenameApp(App):
             # Form column
             with VerticalScroll(id="form-column"):
                 yield Container(
-                    Label(id="message"),
+                    Label(id="message", markup=False),
                     classes="align-center",
                 )
                 yield Form(id="form")

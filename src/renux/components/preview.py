@@ -16,7 +16,7 @@ class Preview(Widget):
     app: "RenameApp"
 
     def compose(self):
-        tree = Tree(self.app.directory, id="preview-tree")
+        tree = Tree(Text(self.app.directory), id="preview-tree")
         yield tree
 
     def on_mount(self) -> None:
